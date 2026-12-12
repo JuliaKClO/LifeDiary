@@ -1,0 +1,517 @@
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) :is(#app, #top, #dialog) {
+  --design-rule: color-mix(in srgb, var(--line) 75%, var(--soft));
+  --design-weekend: color-mix(in srgb, var(--tint) 78%, var(--paper));
+}
+
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) #app
+  :is(.day, .outside, .dot-day) {
+  border-radius: 0;
+}
+
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) #app
+  .day:where(:not(.due, .focused)):is(:nth-child(7n+6), :nth-child(7n)) {
+  background: var(--design-weekend);
+}
+
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) #app
+  :is(.day, .dot-day).picked {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) #app
+  :is(.day, .dot-day).picked:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) #dialog {
+  border: 1px solid var(--design-rule);
+  box-shadow: 0 16px 48px color-mix(in srgb, var(--ink) 24%, transparent);
+}
+
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) #dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 34%, transparent);
+}
+
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) #dialog
+  :is(input:not([type=checkbox],[type=radio],[type=color]), textarea, label select) {
+  border-color: var(--design-rule);
+  background: var(--paper);
+}
+
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) #app .upcoming {
+  max-height: calc(10 * (var(--design-task-height) + var(--design-task-gap)));
+}
+
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) #app .task {
+  height: var(--design-task-height);
+  margin-bottom: var(--design-task-gap);
+}
+
+html:is([data-design="journal"], [data-design="compact"], [data-design="soft"]) #app .as-week {
+  grid-auto-rows: minmax(clamp(55px, 7vh, 64px), auto);
+}
+
+/* Journal */
+html[data-design="journal"] #app {
+  --design-task-height: 56px;
+  --design-task-gap: 0px;
+}
+
+html[data-design="journal"] :is(#app, #top, #dialog)
+  :is(h1, h2, h3, .brand, .month-name, .summary strong) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+
+html[data-design="journal"] :is(#app, #top) header {
+  border-bottom-color: var(--design-rule);
+}
+
+html[data-design="journal"] :is(#app, #top) .logo {
+  border-radius: 3px;
+  color: var(--accent);
+  background: var(--active);
+}
+
+html[data-design="journal"] #app .controls h1 {
+  font-size: clamp(18px, 3.2vw, 36px);
+}
+
+html[data-design="journal"] :is(#app, #top, #dialog)
+  :is(.light, .primary, .square, .link, .warning, .danger, .appearance-toggle, .mark, .group > div, .icon-list input) {
+  border-radius: 3px;
+}
+
+html[data-design="journal"] :is(#app, #top) .tabs {
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--design-rule);
+  border-radius: 0;
+}
+
+html[data-design="journal"] :is(#app, #top) .tabs button {
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+html[data-design="journal"] :is(#app, #top) .tabs button[aria-pressed=true] {
+  border-bottom-color: var(--accent);
+  background: transparent;
+  color: var(--accent);
+  box-shadow: none;
+}
+
+html[data-design="journal"] #app .group > div {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 -1px var(--design-rule);
+}
+
+html[data-design="journal"] #app :is(.cells, .mini-body) {
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+html[data-design="journal"] #app .weekdays {
+  margin-bottom: 0;
+  padding-block: 6px;
+  border-top: 1px solid var(--design-rule);
+}
+
+html[data-design="journal"] #app .month-name {
+  font-size: 15px;
+}
+
+html[data-design="journal"] #app :is(.day, .dot-day, .outside):where(:not(.focused)) {
+  border-color: transparent;
+}
+
+html[data-design="journal"] #app .outside {
+  background: var(--tint);
+}
+
+html[data-design="journal"] #app :is(.day, .dot-day) .num {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+html[data-design="journal"] #app .today .num {
+  border-radius: 2px;
+}
+
+html[data-design="journal"] #app aside {
+  border-radius: 0;
+  border-inline-start: 1px solid var(--design-rule);
+  background: var(--paper);
+}
+
+html[data-design="journal"] #app :is(.type-row, .task, .favorite),
+html[data-design="journal"] #dialog :is(.entry, .choice) {
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
+html[data-design="journal"] #app .activity {
+  border-radius: 0;
+}
+
+html[data-design="journal"] #app .value.current {
+  background: var(--tint);
+  border-radius: 2px;
+}
+
+html[data-design="journal"] #app .summary {
+  border-color: var(--design-rule);
+}
+
+html[data-design="journal"] #app .bar i {
+  border-radius: 0;
+}
+
+html[data-design="journal"] #dialog {
+  border-radius: 3px;
+}
+
+html[data-design="journal"] #dialog .modal-head h2 {
+  font-size: 23px;
+}
+
+html[data-design="journal"] #dialog
+  :is(input:not([type=checkbox],[type=radio],[type=color]), textarea, label select) {
+  border-radius: 2px;
+}
+
+/* Compact */
+html[data-design="compact"] #app {
+  --design-task-height: 44px;
+  --design-task-gap: 0px;
+}
+
+html[data-design="compact"] :is(#app, #top) header {
+  min-height: 54px;
+  height: auto;
+  border-color: var(--design-rule);
+}
+
+html[data-design="compact"] #app .controls {
+  margin-block: 12px;
+  gap: 9px;
+}
+
+html[data-design="compact"] #app .controls h1 {
+  font-size: clamp(16px, 2.4vw, 22px);
+}
+
+html[data-design="compact"] :is(#app, #top, #dialog)
+  :is(.logo, .primary, .light, .square, .link, .warning, .danger, .appearance-toggle, .group > div, .mark, .num,
+      .activity, .value, .task-main, .entry, .choice, .favorite, .icon-list input,
+      .heat-cell, .scale i, .bar i) {
+  border-radius: 2px;
+}
+
+html[data-design="compact"] :is(#app, #top, #dialog) :is(.primary, .light, .square) {
+  min-height: 32px;
+}
+
+html[data-design="compact"] :is(#app, #top, #dialog) .square {
+  width: 32px;
+  height: 32px;
+}
+
+html[data-design="compact"] :is(#app, #top) .tabs {
+  padding: 0;
+  gap: 1px;
+  border: 1px solid var(--design-rule);
+  border-radius: 2px;
+  background: var(--design-rule);
+}
+
+html[data-design="compact"] :is(#app, #top) .tabs button {
+  min-height: 30px;
+  padding-block: 4px;
+  border-radius: 0;
+  background: var(--tint);
+  font-size: 12px;
+}
+
+html[data-design="compact"] :is(#app, #top) .tabs button[aria-pressed=true] {
+  background: var(--active);
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+html[data-design="compact"] #app .group select {
+  height: 32px;
+  padding-block: 4px;
+}
+
+html[data-design="compact"] #app .group > div {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--design-rule);
+}
+
+html[data-design="compact"] #app :is(.weekdays, .cells, .mini-body) {
+  gap: 1px;
+  border: 1px solid var(--design-rule);
+  background: var(--design-rule);
+}
+
+html[data-design="compact"] #app .weekdays {
+  margin: 0;
+  border-bottom: 0;
+  font-size: 11px;
+}
+
+html[data-design="compact"] #app .weekdays > span {
+  padding-block: 4px;
+  background: var(--tint);
+}
+
+html[data-design="compact"] #app .cells {
+  grid-auto-rows: minmax(clamp(53px, 8vh, 85px), auto);
+}
+
+html[data-design="compact"] #app .as-week {
+  grid-auto-rows: minmax(43px, auto);
+}
+
+html[data-design="compact"] #app .as-week .day {
+  padding: 5px;
+}
+
+html[data-design="compact"] #app :is(.day, .dot-day, .outside):where(:not(.focused)) {
+  border-color: transparent;
+  padding: 3px;
+}
+
+html[data-design="compact"] #app .dot-day {
+  padding: 0;
+  min-height: 22px;
+}
+
+html[data-design="compact"] #app .outside {
+  background: var(--tint);
+}
+
+html[data-design="compact"] #app .mini-body > span {
+  background: var(--tint);
+}
+
+html[data-design="compact"] #app :is(aside, .task) {
+  border: 1px solid var(--design-rule);
+  border-radius: 2px;
+}
+
+html[data-design="compact"] #app aside {
+  padding: 9px;
+}
+
+html[data-design="compact"] #app :is(.task, .type-row) {
+  border-bottom: 1px solid var(--design-rule);
+}
+
+html[data-design="compact"] #app .upcoming .task + .task {
+  border-top: 0;
+}
+
+html[data-design="compact"] #app .metrics {
+  gap: 0;
+}
+
+html[data-design="compact"] #app .activity:not(.head) {
+  padding-block: 4px;
+}
+
+html[data-design="compact"] #app .complete {
+  border-radius: 2px;
+}
+
+html[data-design="compact"] #app .summary {
+  border: 1px solid var(--design-rule);
+  padding-block: 0;
+  gap: 0;
+  background: var(--tint);
+}
+
+html[data-design="compact"] #app .summary > div {
+  min-width: 0;
+  padding: 7px;
+  overflow-wrap: anywhere;
+}
+
+html[data-design="compact"] #app .summary > div + div {
+  border-inline-start: 1px solid var(--design-rule);
+}
+
+html[data-design="compact"] #app .bars {
+  height: 145px;
+}
+
+html[data-design="compact"] #dialog {
+  border-radius: 3px;
+}
+
+html[data-design="compact"] #dialog :is(.modal-head, footer) {
+  padding-block: 8px;
+  background: var(--tint);
+}
+
+html[data-design="compact"] #dialog .modal-content {
+  gap: 8px;
+}
+
+html[data-design="compact"] #dialog
+  :is(input:not([type=checkbox],[type=radio],[type=color]), textarea, label select) {
+  min-height: 32px;
+  padding-block: 5px;
+  border-radius: 2px;
+}
+
+html[data-design="compact"] #dialog textarea {
+  min-height: 54px;
+}
+
+/* Soft */
+html[data-design="soft"] #app {
+  --design-task-height: 59px;
+  --design-task-gap: 6px;
+  display: flow-root;
+  min-height: calc(100dvh - 74px);
+  background: var(--tint);
+}
+
+html[data-design="soft"] :is(#app, #top, #dialog) {
+  --design-shadow: 0 3px 14px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+html[data-design="soft"] :is(#app, #top) header {
+  background: var(--paper);
+}
+
+html[data-design="soft"] :is(#app, #top) .logo {
+  color: var(--accent);
+  background: var(--active);
+  border-radius: 50%;
+}
+
+html[data-design="soft"] :is(#app, #top, #dialog)
+  :is(.primary, .light, .square, .link, .warning, .danger, .appearance-toggle, .tabs, .tabs button, .group > div, .focus-label, .num) {
+  border-radius: 999px;
+}
+
+html[data-design="soft"] :is(#app, #top) .tabs {
+  border: 1px solid var(--line);
+  background: var(--tint);
+}
+
+html[data-design="soft"] #app :is(.period .light, .to-list, .tabs) {
+  background: var(--paper);
+}
+
+html[data-design="soft"] :is(#app, #top) .tabs button[aria-pressed=true] {
+  color: var(--accent);
+  background: var(--active);
+  box-shadow: none;
+}
+
+html[data-design="soft"] #app .group > div {
+  background: var(--paper);
+}
+
+html[data-design="soft"] #app .weekdays {
+  padding-block: 4px;
+}
+
+html[data-design="soft"] #app .cells {
+  gap: clamp(3px, .7cqw, 7px);
+  padding: clamp(3px, .75cqw, 7px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--design-shadow);
+}
+
+html[data-design="soft"] #app :is(.day, .outside) {
+  border-radius: clamp(6px, 1.65cqw, 11px);
+}
+
+html[data-design="soft"] #app .day:where(:not(.as-week .day)) {
+  padding: clamp(3px, 1cqw, 9px);
+}
+
+html[data-design="soft"] #app .dot-day {
+  border-radius: 4px;
+}
+
+html[data-design="soft"] #app .day:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+html[data-design="soft"] #app .outside {
+  background: transparent;
+}
+
+html[data-design="soft"] #app :is(.mini, aside, .summary) {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--design-shadow);
+}
+
+html[data-design="soft"] #app .mini {
+  padding: clamp(4px, 1.4cqw, 12px);
+}
+
+html[data-design="soft"] #app .day-detail {
+  padding: 12px clamp(8px, 1.8cqw, 18px);
+  background: var(--paper);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+
+html[data-design="soft"] #app :is(.task, .value.current),
+html[data-design="soft"] #dialog .choice {
+  border-radius: 12px;
+}
+
+html[data-design="soft"] #app :is(.task:not(.due), .value.current),
+html[data-design="soft"] #dialog .choice {
+  background: var(--tint);
+}
+
+html[data-design="soft"] #app .summary {
+  padding: 16px clamp(8px, 2cqw, 20px);
+}
+
+html[data-design="soft"] :is(#app, #dialog) :is(.mark, .icon-list input) {
+  border-radius: 50%;
+}
+
+html[data-design="soft"] #dialog {
+  border-radius: 24px;
+}
+
+html[data-design="soft"] #dialog :is(.modal-head, footer) {
+  background: var(--paper);
+}
+
+html[data-design="soft"] #dialog
+  :is(input:not([type=checkbox],[type=radio],[type=color]), textarea, label select) {
+  border-radius: 12px;
+  background: var(--tint);
+}
+
+@media (max-width: 800px) {
+  html[data-design="journal"] #app aside {
+    border-inline-start: 0;
+    border-top: 1px solid var(--design-rule);
+  }
+  html[data-design="soft"] #app {
+    min-height: 0;
+  }
+}

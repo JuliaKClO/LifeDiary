@@ -12,11 +12,12 @@ function periodTitle({date,period,stats}){
   }
   return months[day(date).getMonth()]+' '+date.slice(0,4)
 }
-function top(s){
+export function renderHeader(s,appearanceOpen){
   const count=s.conflicts.length
   return `<header><div class="brand"><span class="logo">${icon('book',22)}</span>Дневник жизни</div>
     <nav>${tabs('view',[['calendar',icon('calendar')+'Календарь'],['stats',icon('stats')+'Статистика']],s.stats?'stats':'calendar')}</nav>
     <div class="actions">${count?btn('conflicts','Различия · '+count,'','warning'):''}
+      ${s.device.platform==='windows'?btn('appearance',icon('palette',20)+'<span>Оформление</span>','','appearance-toggle','Оформление',`aria-controls="appearance" aria-expanded="${appearanceOpen}"`):''}
       ${btn('settings',icon('cloud',22)+`<i id="sync-dot" class="${s.syncState}"></i>`,'','square','Синхронизация и настройки')}
       ${btn('add',icon('plus')+'Добавить','','primary')}</div>
     </header>`
@@ -147,7 +148,7 @@ export function render(s){
   const focus=s.byType.get(s.filter)
   s.filteredEvents=s.events.filter(e=>matches(s.byType.get(e.type),s.group))
   s.filteredTasks=s.tasks.filter(e=>matches(s.byType.get(e.type),s.group))
-  return `${top(s)}<main style="--focus:${tone(focus?.color)}">${controls(s)}
+  return `<main style="--focus:${focus?tone(focus.color):'var(--accent)'}">${controls(s)}
     ${focus?btn('focus',mark(focus)+esc(focus.name)+icon('close',16),focus.id,'focus-label','Снять выделение'):''}
     <div class="layout"><div class="main">${s.stats?report(s):calendar(s)}</div>${sidebar(s)}</div></main>`
 }

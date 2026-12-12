@@ -6,9 +6,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
   <title>Дневник жизни</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="systems.css">
+  <link rel="stylesheet" href="appearance.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <div id="top"></div>
+  <section id="appearance" aria-label="Оформление дневника" hidden></section>
   <div id="app"><p class="loading">Открываю дневник…</p></div>
   <dialog id="dialog" aria-labelledby="modal-title"></dialog>
   <div id="status" role="status" hidden></div>

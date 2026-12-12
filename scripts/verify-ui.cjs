@@ -4,19 +4,19 @@ const assert=require('node:assert/strict')
 const path=require('node:path')
 const root=path.join(__dirname,'..')
 const errors=[]
-async function open(browser){
+async function open(browser,platform='android'){
   const page=await browser.newPage({viewport:{width:1366,height:900},timezoneId:'Europe/Moscow'})
   page.setDefaultTimeout(4500)
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',e=>{if(e.type()==='error')errors.push(e.text())})
   await page.clock.setFixedTime(new Date('2026-03-12T10:00:00Z'))
-  await page.addInitScript(()=>{
+  await page.addInitScript(platform=>{
     window.reminders=[]
-    window.LifeHost={postMessage(json){
-      const {id,op,args}=JSON.parse(json)
+    let receive
+    const respond=({id,op,args})=>{
       let value
       switch(op){
-        case 'info':value={platform:'android',notifications:false};break
+        case 'info':value={platform,notifications:false};break
         case 'notifications.request':value=true;break
         case 'notifications.replace':window.reminders=args.items;value=args.items.length;break
         case 'disk.status':value=!!sessionStorage.token;break
@@ -31,9 +31,18 @@ async function open(browser){
         case 'vault.set':if(args.value)sessionStorage.setItem(args.key,args.value);else sessionStorage.removeItem(args.key);value=true;break
         default:throw new Error('Unexpected bridge call '+op)
       }
-      queueMicrotask(()=>window.onLifeMessage({id,ok:true,value}))
-    }}
-  })
+      queueMicrotask(()=>receive({id,ok:true,value}))
+    }
+    if(platform==='windows'){
+      window.chrome.webview={
+        addEventListener(name,fn){if(name==='message')receive=data=>fn({data})},
+        postMessage:respond
+      }
+    }else{
+      receive=data=>window.onLifeMessage(data)
+      window.LifeHost={postMessage:json=>respond(JSON.parse(json))}
+    }
+  },platform)
   await page.route('**/*',r=>{
     const url=new URL(r.request().url())
     if(url.origin!=='https://diary.local')throw new Error('Unexpected network request')
@@ -67,6 +76,8 @@ async function testUi(p){
     if(process.env.DIARY_SCREENSHOTS)await p.screenshot({path:path.join(root,'build',name+'.png'),fullPage:true})
   }
   assert.equal(await el('.day').count(),31)
+  assert.equal(await el('[data-action=appearance]').count(),0)
+  assert.equal(await el('html').getAttribute('data-mode'),null)
   await capture('empty')
   await action('jump','2026-02-28')
   assert.equal(await el('.day').count(),28)
@@ -279,8 +290,118 @@ async function testUi(p){
   assert.deepEqual(errors,[])
   console.log('UI passed: persistence, counting, filtering, recurrences, reminders, groups, encrypted sync, scroll, seven viewport widths.')
 }
+async function testAppearance(p){
+  const key='life-diary.appearance.v1'
+  const trigger=p.locator('[data-action=appearance]')
+  const panel=p.locator('#appearance')
+  const choose=(option,value)=>panel.locator(`[name="look-${option}"][value="${value}"]`).check()
+  const press=id=>panel.locator(`[data-look="${id}"]`).click()
+  const read=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
+  const reload=async()=>{await p.reload();await trigger.waitFor()}
+  const actual=()=>p.evaluate(()=>{
+    const {design,palette,mode}=document.documentElement.dataset
+    return [design,palette,mode]
+  })
+  const original=['classic','iris','light']
+  await p.emulateMedia({colorScheme:'dark'})
+  assert.deepEqual(await actual(),original)
+  await trigger.click()
+  assert.equal(await panel.locator('[name=look-design]').count(),4)
+  assert.equal(await panel.locator('[name=look-palette]').count(),7)
+  assert.equal(await panel.locator('[name=look-mode]').count(),3)
+  for(const design of ['journal','compact','soft','classic']){
+    await choose('design',design)
+    for(const mode of ['dark','light']){
+      await choose('mode',mode)
+      for(const palette of ['ocean','forest','amber','berry','graphite','iris']){
+        await choose('palette',palette)
+        assert.deepEqual(await actual(),[design,palette,mode])
+        assert.equal(await p.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),mode)
+      }
+    }
+    for(const width of [320,480,800,1024,1184,1440]){
+      await p.setViewportSize({width,height:820})
+      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,design+' '+width)
+    }
+  }
+  await choose('design','journal')
+  await choose('palette','forest')
+  await choose('mode','system')
+  assert.deepEqual(await actual(),['journal','forest','dark'])
+  assert.equal(await read(),null)
+  await press('compare')
+  assert.deepEqual(await actual(),original)
+  assert.equal(await panel.locator('[data-look=save]').isDisabled(),true)
+  await press('compare')
+  await press('fold')
+  await p.click('[data-action=period][data-id=year]')
+  assert.equal(await p.locator('.dot-day').count(),365)
+  await p.click('[data-action=view][data-id=stats]')
+  await p.click('[data-action=add]')
+  await p.click('dialog [data-action=new-task]')
+  assert.equal(await p.locator('dialog').evaluate(e=>getComputedStyle(e).colorScheme),'dark')
+  await p.keyboard.press('Escape')
+  assert.equal(await panel.isVisible(),true)
+  await press('fold')
+  await press('save')
+  assert.equal(await panel.isHidden(),true)
+  assert.equal(await p.locator('.heat-cell').count(),365)
+  assert.equal((await read()).mode,'system')
+  await reload()
+  assert.deepEqual(await actual(),['journal','forest','dark'])
+  await p.emulateMedia({colorScheme:'light'})
+  await p.waitForSelector('html[data-mode=light]')
+  await trigger.click()
+  await press('reset')
+  assert.deepEqual(await actual(),original)
+  await press('cancel')
+  assert.deepEqual(await actual(),['journal','forest','light'])
+  await trigger.click()
+  await choose('design','soft')
+  await panel.locator('#look-hex').fill('#abc')
+  assert.equal(await panel.locator('[data-look=save]').isDisabled(),true)
+  await p.emulateMedia({colorScheme:'dark'})
+  await p.waitForSelector('html[data-mode=dark]')
+  assert.equal(await panel.locator('#look-hex').inputValue(),'#abc')
+  assert.equal(await panel.locator('#look-hex').getAttribute('aria-invalid'),'true')
+  assert.equal(await panel.locator('[role=alert]').isVisible(),true)
+  assert.equal(await panel.locator('[data-look=save]').isDisabled(),true)
+  await p.emulateMedia({colorScheme:'light'})
+  await p.waitForSelector('html[data-mode=light]')
+  await panel.locator('#look-hex').fill('#0E6578')
+  await choose('design','journal')
+  await press('save')
+  await reload()
+  assert.equal((await read()).custom,'#0e6578')
+  assert.deepEqual(await actual(),['journal','custom','light'])
+  await trigger.click()
+  await panel.locator('#look-color').fill('#423456')
+  assert.equal(await panel.locator('#look-hex').inputValue(),'#423456')
+  await p.keyboard.press('Escape')
+  assert.equal(await panel.isHidden(),true)
+  assert.equal((await read()).custom,'#0e6578')
+  await trigger.click()
+  await choose('design','soft')
+  await reload()
+  assert.deepEqual(await actual(),['journal','custom','light'])
+  await p.evaluate(key=>localStorage.setItem(key,'{broken'),key)
+  await reload()
+  assert.deepEqual(await actual(),original)
+  await trigger.click()
+  await choose('design','compact')
+  await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('test failure')}})
+  await press('save')
+  assert.equal(await panel.locator('[role=alert]').isVisible(),true)
+  await press('cancel')
+  assert.deepEqual(await actual(),original)
+  assert.deepEqual(errors,[])
+  console.log('Windows appearance passed: 48 combinations, system theme, custom color, compare, save, restore, cancel, storage failure, keyboard and narrow windows.')
+}
 ;(async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true})
-  try{await testUi(await open(browser))}
+  try{
+    await testUi(await open(browser))
+    await testAppearance(await open(browser,'windows'))
+  }
   finally{await browser.close()}
 })().catch(err=>{console.error(err,errors);process.exitCode=1})

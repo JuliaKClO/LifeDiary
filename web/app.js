@@ -3,7 +3,8 @@ import {createSync} from './sync.js'
 import {native,installed} from './bridge.js'
 import {types,groups,today,validDate,day,addDays,shiftMonth,advance,shortDate,mergeDefaults,matches,agenda,completion,mutation,remove,schedule} from './domain.js'
 import {btn,esc,icon,tone} from './ui.js'
-import {render,dayDetail} from './views.js'
+import {render,renderHeader,dayDetail} from './views.js'
+import {createAppearance} from './appearance.js'
 import {dialog,modal,formError,noteForm,groupMenu,typeForm,groupForm,activityForm,updatePicker,addMenu,dateField} from './forms.js'
 import {cloudControls} from './cloud-ui.js'
 
@@ -12,7 +13,7 @@ const state={
   date:today(),period:'month',tab:'types',group:localStorage.getItem('group')||'all',
   stats:false,filter:'',syncState:'',prefs:JSON.parse(localStorage.getItem('reminders')||'{}')
 }
-let store,cloud,toastTimer,reminders=Promise.resolve()
+let store,cloud,appearance,toastTimer,reminders=Promise.resolve()
 function toast(message){
   clearTimeout(toastTimer)
   status.textContent=message
@@ -37,6 +38,7 @@ function readData(){
 }
 function draw(){
   const scroll=app.querySelector('.upcoming')?.scrollTop||0
+  document.querySelector('#top').innerHTML=renderHeader(state,appearance?.isOpen())
   app.innerHTML=render(state)
   if(scroll&&app.querySelector('.upcoming'))app.querySelector('.upcoming').scrollTop=scroll
 }
@@ -201,6 +203,7 @@ function go(next){
 }
 async function handle(action,id,button){
   switch(action){
+    case 'appearance':return appearance?.toggle()
     case 'close': return dialog.close()
     case 'add': return addMenu(state.date)
     case 'today': return go(today())
@@ -261,6 +264,7 @@ document.addEventListener('change',e=>{
 async function start(){
   store=await openStore()
   state.device=await native('info')
+  if(state.device.platform==='windows')appearance=createAppearance(document.querySelector('#appearance'),toast)
   cloud=cloudControls(state,store,createSync(store,native),refresh,toast)
   refresh()
   window.addEventListener('online',()=>cloud.queue(100))

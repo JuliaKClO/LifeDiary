@@ -41,7 +41,11 @@ const paths={
   layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
   cloud:'M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 2 4 4 0 1 1-1 8z',
   more:'M5 12h.2M12 12h.2M19 12h.2',
-  list:'M4 6h.1M9 6h11M4 12h.1M9 12h11M4 18h.1M9 18h11'
+  list:'M4 6h.1M9 6h11M4 12h.1M9 12h11M4 18h.1M9 18h11',
+  palette:'M12 2C6 2 2 6 2 12s4 10 10 10c2 0 3-1 2-3-1-2 0-3 2-3h2c3 0 4-2 4-5 0-5-5-9-10-9ZM7 13h.1M9 8h.1M14 6.7h.1M18 10h.1',
+  monitor:'M4 4h16q2 0 2 2v10H2V6q0-2 2-2M12 16v4m-5 0h10',
+  reset:'M4 5v6h6M4 11a8 8 0 1 1 2 7',
+  compare:'M12 3v18M9 5H4v14h5m6-14h5v14h-5'
 }
 export const catalog={
   book:'Книга',dumbbell:'Гантель',users:'Люди',gamepad:'Геймпад',briefcase:'Портфель',
