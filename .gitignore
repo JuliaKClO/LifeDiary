@@ -1,0 +1,15 @@
+build/
+.cache/
+.cache-tools/
+out/
+local/
+node_modules/
+*.keystore
+*.jks
+*.pfx
+*.log
+.env
+.env.*
+*.user
+Thumbs.db
+.DS_Store
